@@ -19,6 +19,9 @@ class Settings:
     max_chunks_per_document: int = 250
     llm_timeout_seconds: float = 30.0
     retention_hours: int = 24
+    # Seeded permanent CV the read-only MCP ask_cv tool answers from.
+    mcp_document_id: str = "867b6cf3-5e47-4002-a87f-a8f717c93d47"
+    mcp_rate_limit_per_minute: int = 20
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -32,4 +35,9 @@ class Settings:
             embedding_backend=os.getenv("EMBEDDING_BACKEND", "auto"),
             refusal_threshold=float(os.getenv("REFUSAL_THRESHOLD", "0.25")),
             rate_limit_per_minute=int(os.getenv("RATE_LIMIT_PER_MINUTE", "60")),
+            mcp_document_id=os.getenv(
+                "MCP_DOCUMENT_ID",
+                "867b6cf3-5e47-4002-a87f-a8f717c93d47"),
+            mcp_rate_limit_per_minute=int(
+                os.getenv("MCP_RATE_LIMIT_PER_MINUTE", "20")),
         )

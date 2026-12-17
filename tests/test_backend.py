@@ -689,3 +689,74 @@ def test_agent_reports_model_route(monkeypatch):
     assert complex_["model_route"] == "complex"
     assert complex_["model_used"] == "big-x"
     assert routes == ["simple", "complex"]
+
+
+# MCP read-only server
+
+def _mcp_client():
+    repo, embedder = _repo_with_two_docs()
+    settings = Settings(embedding_backend="hash", mcp_document_id="doc-a")
+    app = create_app(settings=settings, repository=repo, embedder=embedder)
+    return TestClient(app)
+
+
+def _mcp(client, method, params=None, request_id=1):
+    return client.post("/mcp", json={
+        "jsonrpc": "2.0", "id": request_id, "method": method,
+        "params": params or {}})
+
+
+def test_mcp_initialize_and_tools_list_only_ask_cv():
+    client = _mcp_client()
+    init = _mcp(client, "initialize",
+                {"protocolVersion": "2025-03-26",
+                 "capabilities": {}, "clientInfo": {"name": "test"}}).json()
+    assert init["result"]["protocolVersion"] == "2025-03-26"
+    assert init["result"]["serverInfo"]["name"] == "resume-bot"
+    tools = _mcp(client, "tools/list").json()["result"]["tools"]
+    assert [t["name"] for t in tools] == ["ask_cv"]
+    assert tools[0]["annotations"]["readOnlyHint"] is True
+    assert tools[0]["inputSchema"]["required"] == ["question"]
+
+
+def test_mcp_ask_cv_answers_with_citation():
+    client = _mcp_client()
+    data = _mcp(client, "tools/call", {
+        "name": "ask_cv",
+        "arguments": {"question": "What Django and PostgreSQL "
+                                  "experience does he have?"}}).json()
+    result = data["result"]
+    assert result["isError"] is False
+    structured = result["structuredContent"]
+    assert structured["answer"] != REFUSAL
+    assert structured["citations"]
+    assert structured["citations"][0]["section_title"]
+    assert structured["citations"][0]["page_number"] == 1
+    assert "confidence" in structured and "model_used" in structured
+
+
+def test_mcp_ask_cv_unanswerable_exact_refusal():
+    client = _mcp_client()
+    data = _mcp(client, "tools/call", {
+        "name": "ask_cv",
+        "arguments": {"question": "What is the capital city of "
+                                  "France and its population?"}}).json()
+    structured = data["result"]["structuredContent"]
+    assert structured["answer"] == REFUSAL
+    assert structured["citations"] == []
+
+
+def test_mcp_no_write_tools_and_input_cap():
+    client = _mcp_client()
+    for name in ("upload_cv", "delete_document", "ask", ""):
+        data = _mcp(client, "tools/call",
+                    {"name": name, "arguments": {}}).json()
+        assert data["error"]["code"] == -32602
+    data = _mcp(client, "tools/call", {
+        "name": "ask_cv",
+        "arguments": {"question": "x" * 1001}}).json()
+    assert data["error"]["code"] == -32602
+    assert client.get("/mcp").status_code == 405
+    note = client.post("/mcp", json={
+        "jsonrpc": "2.0", "method": "notifications/initialized"})
+    assert note.status_code == 202

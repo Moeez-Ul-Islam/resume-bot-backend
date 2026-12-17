@@ -141,3 +141,64 @@ counts back to 0). Unit tests 27 passed. Remaining for actual
 deploy: create the Vercel project, enter secrets (fresh Groq key
 and DATABASE_URL) through Vercel env settings, decide frontend
 wiring, and seed Moeez's own CV as a permanent document.
+
+## MCP server (read-only ask_cv)
+
+Live endpoint: `POST https://resume-bot-backend-one.vercel.app/mcp`
+
+Stateless JSON-RPC implementation of the MCP protocol
+(`initialize`, `ping`, `tools/list`, `tools/call`), written directly
+instead of using the official Python SDK: the SDK session manager
+needs an ASGI lifespan and SSE streaming, which fits Vercel
+serverless poorly. This endpoint adds zero bundle size, every
+request is a plain JSON-RPC call, and `GET /mcp` returns 405
+because no SSE stream is offered. Batch JSON-RPC arrays are also
+accepted. Protocol versions 2025-06-18, 2025-03-26 and 2024-11-05
+are negotiated.
+
+One tool only, read-only:
+
+- `ask_cv` with input `{"question": "..."}` (max 1000 characters).
+  Answers come from Moeez's seeded permanent CV through the same
+  LangGraph corrective loop, model routing, citation validation and
+  exact refusal (`This is not in the CV.`) as `POST /ask`. The
+  result carries `structuredContent` with `answer`, `citations`
+  (section title, page number, text), `confidence`, `mode`,
+  `model_used`, `model_route` and `retrieval_loops`, plus a text
+  content block with sources. There are no upload, delete or write
+  tools. Per-IP rate limit is 20 MCP requests per minute
+  (`MCP_RATE_LIMIT_PER_MINUTE`), stricter than the general API
+  because `ask_cv` spends Groq quota. The document answered from is
+  `MCP_DOCUMENT_ID` (default: the seeded permanent CV).
+
+Client config for MCP hosts that support remote streamable HTTP
+servers (for example Cursor, or Claude Desktop through a remote
+MCP connector):
+
+```json
+{
+  "mcpServers": {
+    "resume-bot": {
+      "url": "https://resume-bot-backend-one.vercel.app/mcp"
+    }
+  }
+}
+```
+
+Verify with curl:
+
+```bash
+curl -s https://resume-bot-backend-one.vercel.app/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+curl -s https://resume-bot-backend-one.vercel.app/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ask_cv","arguments":{"question":"What degree does he have?"}}}'
+```
+
+Honest limits: no authentication (the CV is public and the tool is
+read-only), no SSE streaming or server-initiated messages, no
+resources or prompts, only tools. Groq free-tier rate limits apply;
+when Groq is unavailable the tool returns a tool error or a grounded
+extractive fallback, labelled in `mode`.

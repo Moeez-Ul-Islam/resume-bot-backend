@@ -16,6 +16,7 @@ from .llm import GroqClient
 from .models import Document, new_id
 from .repository import make_repository
 from .agent import build_agent, run_agent
+from .mcp_server import handle_mcp_message, parse_mcp_body
 
 
 class AskRequest(BaseModel):
@@ -100,6 +101,8 @@ def create_app(settings: Settings | None = None, repository=None,
             "llm_mode": "groq" if llm_client else "extractive_fallback_no_llm_key",
             "groq_model": settings.groq_model,
             "groq_model_small": settings.groq_model_small,
+            "mcp": {"endpoint": "/mcp", "tools": ["ask_cv"],
+                    "read_only": True},
         }
 
     @app.post("/documents", status_code=201)
@@ -182,6 +185,45 @@ def create_app(settings: Settings | None = None, repository=None,
             "retrieved_chunk_ids": [h.chunk.id for h in hits],
             "response_time_ms": round((time.time() - started) * 1000),
         }
+
+    mcp_hits_by_ip: dict[str, deque] = defaultdict(deque)
+
+    @app.post("/mcp")
+    async def mcp_endpoint(request: Request):
+        # Stricter per-IP limit than the general API: ask_cv spends
+        # Groq quota, and MCP clients can loop tools automatically.
+        ip = request.client.host if request.client else "unknown"
+        now = time.time()
+        window = mcp_hits_by_ip[ip]
+        while window and window[0] < now - 60:
+            window.popleft()
+        if len(window) >= settings.mcp_rate_limit_per_minute:
+            return error_response(429, "rate_limited",
+                                  "Too many MCP requests. Try again "
+                                  "in a minute.")
+        window.append(now)
+        messages, error = parse_mcp_body(await request.body())
+        if error is not None:
+            return JSONResponse(status_code=400, content=error)
+        cleanup_expired()
+        responses = []
+        for message in messages:
+            response = handle_mcp_message(
+                message, agent=agent, repository=repository,
+                document_id=settings.mcp_document_id)
+            if response is not None:
+                responses.append(response)
+        if not responses:  # notifications only
+            return JSONResponse(status_code=202, content=None)
+        body = responses[0] if len(responses) == 1 else responses
+        return JSONResponse(content=body)
+
+    @app.get("/mcp")
+    def mcp_get():
+        # Stateless JSON only; no server-sent-event stream is offered.
+        return error_response(405, "method_not_allowed",
+                              "MCP endpoint is POST only (stateless "
+                              "JSON-RPC, no SSE stream).")
 
     return app
 
