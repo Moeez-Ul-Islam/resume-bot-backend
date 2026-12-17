@@ -1,0 +1,18 @@
+{
+  "summary": {
+    "status": "partial_rate_limited",
+    "note": "Eval stopped after 6 of 30 questions on 2026-12-17. Groq rate limit returned llm_unavailable on complex big-model questions despite 3s delay and script backoff retries. Do not compare as a full score against the 27/30 baseline. Rerun with --delay 3 after the limit resets.",
+    "observed": "4 pass, 2 fail, of 6 attempted",
+    "baseline": "27/30",
+    "base_url": "https://resume-bot-backend-one.vercel.app",
+    "document_id": "867b6cf3-5e47-4002-a87f-a8f717c93d47"
+  },
+  "results": [
+    {"question": "Where did he work as an intern and what company was it?", "passed": true},
+    {"question": "Did he speak directly with clients at IZI?", "passed": true},
+    {"question": "What AI certification does he have?", "passed": true},
+    {"question": "What is HireLens AI and who is it for?", "passed": true},
+    {"question": "How does HireLens calculate the job match score?", "passed": false, "reason": "llm_unavailable during Groq rate limit"},
+    {"question": "How do resumes get checked in the background in HireLens?", "passed": false, "reason": "llm_unavailable during Groq rate limit"}
+  ]
+}
