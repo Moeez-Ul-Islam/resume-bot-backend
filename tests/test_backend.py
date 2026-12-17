@@ -577,3 +577,14 @@ def test_numbered_citations_mapped_to_chunk_ids():
     out = map_numbered_citations("Counted by code [1].", [hit])
     assert hit.chunk.id in out
     assert map_numbered_citations("Bad [9].", [hit]) == "Bad [9]."
+
+
+def test_fuzzy_citation_repaired_but_fake_stays_invalid():
+    from app.llm import map_fuzzy_citations, validate_citations
+    hit = _fake_hit(0.6)
+    mistyped = "[11111111-9999-9999-9999-999999999999]"
+    out = map_fuzzy_citations(f"Counted by code {mistyped}.", [hit])
+    assert validate_citations(out, [hit]) == [hit.chunk.id]
+    fake = "[22222222-2222-2222-2222-222222222222]"
+    out2 = map_fuzzy_citations(f"Made up {fake}.", [hit])
+    assert validate_citations(out2, [hit]) is None

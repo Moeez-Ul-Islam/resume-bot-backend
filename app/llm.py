@@ -168,3 +168,22 @@ def map_numbered_citations(answer: str, hits: list[ScoredChunk]) -> str:
             return f"[{hits[idx].chunk.id}]"
         return match.group(0)
     return re.sub(r"\[(\d{1,2})\]", repl, answer)
+
+
+def map_fuzzy_citations(answer: str, hits: list[ScoredChunk]) -> str:
+    """Repair citation ids the LLM mistyped.
+
+    A cited id that is not in hits but shares its first block with a
+    hit id is mapped to that hit. Anything else stays invalid and the
+    answer is refused, so fake citations still never pass.
+    """
+    by_prefix = {h.chunk.id.split("-")[0]: h.chunk.id for h in hits}
+
+    def repl(match):
+        cited = match.group(1)
+        if cited in {h.chunk.id for h in hits}:
+            return match.group(0)
+        fixed = by_prefix.get(cited.split("-")[0])
+        return f"[{fixed}]" if fixed else match.group(0)
+
+    return _CITATION.sub(repl, answer)

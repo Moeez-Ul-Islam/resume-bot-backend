@@ -11,7 +11,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 
-from .llm import (REFUSAL, extractive_answer, map_numbered_citations,
+from .llm import (REFUSAL, extractive_answer, map_fuzzy_citations, map_numbered_citations,
                   normalize_citations, validate_citations)
 from .search import confidence_label, hybrid_search
 
@@ -110,7 +110,7 @@ def build_agent(repository, embedder, llm_client, settings):
         if bare == REFUSAL or text.startswith(REFUSAL):
             return {"answer": REFUSAL, "citations": [],
                     "mode": "refused", "confidence": "low"}
-        text = map_numbered_citations(text, hits)
+        text = map_fuzzy_citations(map_numbered_citations(text, hits), hits)
         cited = validate_citations(text, hits)
         if cited is None and llm_client is not None:
             # One retry with an explicit citation reminder. Temperature
@@ -123,8 +123,8 @@ def build_agent(repository, embedder, llm_client, settings):
                              f"[{hits[0].chunk.id}]. Do not use [1] style.")
             except TypeError:
                 retry = llm_client.answer(state["question"], hits)
-            retry = map_numbered_citations(
-                normalize_citations(retry).strip(), hits)
+            retry = map_fuzzy_citations(map_numbered_citations(
+                normalize_citations(retry).strip(), hits), hits)
             bare_retry = re.sub(r"\[[0-9a-fA-F-]{36}\]", "", retry).strip()
             if bare_retry == REFUSAL or retry.startswith(REFUSAL):
                 return {"answer": REFUSAL, "citations": [],
