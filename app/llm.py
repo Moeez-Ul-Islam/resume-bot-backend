@@ -47,16 +47,46 @@ def normalize_citations(answer: str) -> str:
     return re.sub(r"【([0-9a-fA-F-]{36})】", r"[\1]", answer)
 
 
+_COMPLEX_WORDS = re.compile(
+    r"\b(compare|comparison|difference|differences|explain|why|"
+    r"describe|summarize|summarise|versus|vs)\b|\bhow (does|do|did)\b",
+    re.I)
+
+
+def route_question(question: str, hits: list[ScoredChunk],
+                   loops: int = 0) -> tuple[str, str]:
+    """Deterministic model routing, no extra LLM call.
+
+    Complex questions go to the big model. Simple factual questions
+    go to the small model to save Groq rate limit and latency.
+    Returns (route, reason) where route is "simple" or "complex".
+    """
+    if loops > 0:
+        return "complex", "rewrite_loop_needed"
+    if _COMPLEX_WORDS.search(question):
+        return "complex", "complex_wording"
+    if len(question) > 90:
+        return "complex", "long_question"
+    if len(hits) >= 4 and hits[0].relevance - hits[3].relevance <= 0.15:
+        return "complex", "many_close_hits"
+    return "simple", "simple_factual"
+
+
 class GroqClient:
     mode = "groq"
 
-    def __init__(self, api_key: str, model: str, timeout: float = 30.0):
+    def __init__(self, api_key: str, model: str, timeout: float = 30.0,
+                 small_model: str = "openai/gpt-oss-20b"):
         self._key = api_key
         self._model = model
+        self._small_model = small_model
         self._timeout = timeout
 
+    def model_for(self, route: str) -> str:
+        return self._small_model if route == "simple" else self._model
+
     def answer(self, question: str, hits: list[ScoredChunk],
-               reminder: str = "") -> str:
+               reminder: str = "", model_route: str = "complex") -> str:
         import httpx
 
         context = "\n\n".join(
@@ -68,7 +98,8 @@ class GroqClient:
             context=context, question=question + reminder)
         return self._chat(
             [{"role": m.type if m.type != "human" else "user",
-              "content": m.content} for m in messages])
+              "content": m.content} for m in messages],
+            model=self.model_for(model_route))
 
     def rewrite(self, question: str) -> str:
         """Rewrite a question into CV search keywords for retrieval.
@@ -79,14 +110,15 @@ class GroqClient:
         messages = REWRITE_PROMPT.format_messages(question=question)
         text = self._chat(
             [{"role": m.type if m.type != "human" else "user",
-              "content": m.content} for m in messages])
+              "content": m.content} for m in messages],
+            model=self._small_model)
         return " ".join(text.split())[:200]
 
-    def _chat(self, messages: list[dict]) -> str:
+    def _chat(self, messages: list[dict], model: str | None = None) -> str:
         import httpx
 
         payload = {
-            "model": self._model,
+            "model": model or self._model,
             "temperature": 0,
             "messages": messages,
         }

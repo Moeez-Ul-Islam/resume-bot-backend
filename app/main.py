@@ -36,7 +36,8 @@ def create_app(settings: Settings | None = None, repository=None,
     embedder = embedder or make_embedder(settings.embedding_backend)
     if llm_client is None and settings.groq_api_key:
         llm_client = GroqClient(settings.groq_api_key, settings.groq_model,
-                                settings.llm_timeout_seconds)
+                                settings.llm_timeout_seconds,
+                                small_model=settings.groq_model_small)
 
     app = FastAPI(title="Resume Bot Phase 1")
     app.add_middleware(
@@ -97,6 +98,8 @@ def create_app(settings: Settings | None = None, repository=None,
             "storage_mode": repository.mode,
             "embedding_backend": embedder.name,
             "llm_mode": "groq" if llm_client else "extractive_fallback_no_llm_key",
+            "groq_model": settings.groq_model,
+            "groq_model_small": settings.groq_model_small,
         }
 
     @app.post("/documents", status_code=201)
@@ -173,6 +176,9 @@ def create_app(settings: Settings | None = None, repository=None,
             "confidence": result["confidence"],
             "mode": result["mode"],
             "retrieval_loops": result.get("loops", 0),
+            "model_used": result.get("model_used"),
+            "model_route": result.get("model_route"),
+            "routing_reason": result.get("routing_reason"),
             "retrieved_chunk_ids": [h.chunk.id for h in hits],
             "response_time_ms": round((time.time() - started) * 1000),
         }

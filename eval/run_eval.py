@@ -90,6 +90,10 @@ def main():
             "answer": answer,
             "sections": sections,
             "mode": data.get("mode"),
+            "model_used": data.get("model_used"),
+            "model_route": data.get("model_route"),
+            "routing_reason": data.get("routing_reason"),
+            "retrieval_loops": data.get("retrieval_loops"),
             "confidence": data.get("confidence"),
             "response_time_ms": data.get("response_time_ms"),
         })

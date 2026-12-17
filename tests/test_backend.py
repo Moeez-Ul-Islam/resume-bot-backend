@@ -612,3 +612,80 @@ def test_agent_extractive_fallback_on_invalid_citation(monkeypatch):
     assert result["mode"] == "extractive_fallback_invalid_citation"
     assert result["citations"]
     assert "counted by code" in result["answer"]
+
+
+# Model routing (2026-12-17): simple -> small, complex -> big
+
+def test_router_simple_factual_question():
+    from app.llm import route_question
+    route, reason = route_question("What degree does he have?",
+                                   [_fake_hit(0.6)])
+    assert route == "simple"
+    assert reason == "simple_factual"
+
+
+def test_router_complex_wording_and_length():
+    from app.llm import route_question
+    hit = [_fake_hit(0.6)]
+    assert route_question("Compare HireLens and Resume Bot", hit)[0] == "complex"
+    assert route_question("How does HireLens calculate the score?", hit)[0] == "complex"
+    assert route_question("Explain his deployment flow", hit)[0] == "complex"
+    assert route_question("HireLens vs Resume Bot?", hit)[0] == "complex"
+    long_q = "What projects has he built using Python and Django and " \
+             "Next.js and PostgreSQL and Docker and GitHub Actions?"
+    assert len(long_q) > 90
+    assert route_question(long_q, hit) == ("complex", "long_question")
+
+
+def test_router_rewrite_loop_and_close_hits_are_complex():
+    from app.llm import route_question
+    assert route_question("What degree?", [_fake_hit(0.6)],
+                          loops=1) == ("complex", "rewrite_loop_needed")
+    hits = [_fake_hit(r) for r in (0.60, 0.58, 0.55, 0.50)]
+    assert route_question("What degree?", hits) == ("complex",
+                                                    "many_close_hits")
+    spread = [_fake_hit(r) for r in (0.90, 0.60, 0.40, 0.30)]
+    assert route_question("What degree?", spread)[0] == "simple"
+
+
+def test_groq_client_routes_models_and_rewrite_is_small():
+    from app.llm import GroqClient
+    client = GroqClient("k", "openai/gpt-oss-120b",
+                        small_model="openai/gpt-oss-20b")
+    assert client.model_for("simple") == "openai/gpt-oss-20b"
+    assert client.model_for("complex") == "openai/gpt-oss-120b"
+    seen = []
+    client._chat = lambda messages, model=None: seen.append(model) or "kw"
+    client.rewrite("How does HireLens calculate the score?")
+    assert seen == ["openai/gpt-oss-20b"]
+
+
+def test_agent_reports_model_route(monkeypatch):
+    from app import agent as agent_mod
+    from app.config import Settings
+
+    monkeypatch.setattr(
+        agent_mod, "hybrid_search",
+        lambda repo, embedder, doc_id, query: [_fake_hit(0.60)])
+    routes = []
+
+    class FakeLLM:
+        def model_for(self, route):
+            return "small-x" if route == "simple" else "big-x"
+
+        def rewrite(self, question):
+            return question
+
+        def answer(self, question, hits, reminder="", model_route="complex"):
+            routes.append(model_route)
+            return f"Counted by code. [{hits[0].chunk.id}]"
+
+    graph = agent_mod.build_agent(None, None, FakeLLM(), Settings())
+    simple = agent_mod.run_agent(graph, "d", "What degree does he have?")
+    assert simple["model_route"] == "simple"
+    assert simple["model_used"] == "small-x"
+    complex_ = agent_mod.run_agent(
+        graph, "d", "Compare HireLens and Resume Bot in detail")
+    assert complex_["model_route"] == "complex"
+    assert complex_["model_used"] == "big-x"
+    assert routes == ["simple", "complex"]

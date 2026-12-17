@@ -93,6 +93,10 @@ clearly non-CV documents are rejected as `not_a_cv`.
    question after a cold start is slow. Set env vars in Vercel:
    `DATABASE_URL`, `NEON_HTTP=1`, `GROQ_API_KEY` (fresh key, server
    secret only), `GROQ_MODEL=openai/gpt-oss-120b`,
+   `GROQ_MODEL_SMALL=openai/gpt-oss-20b` (model routing: simple
+   questions and rewrites use the small model, complex questions
+   use the big model; response carries `model_used` and
+   `model_route`),
    `EMBEDDING_BACKEND=fastembed`.
 4. Set a fresh `GROQ_API_KEY` as a server secret only.
    Never put it in frontend code, git or chat.

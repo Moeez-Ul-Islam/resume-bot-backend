@@ -12,7 +12,7 @@ from typing import TypedDict
 from langgraph.graph import END, StateGraph
 
 from .llm import (REFUSAL, extractive_answer, map_fuzzy_citations, map_numbered_citations,
-                  normalize_citations, validate_citations)
+                  normalize_citations, route_question, validate_citations)
 from .search import confidence_label, hybrid_search
 
 MAX_REWRITE_LOOPS = 2
@@ -49,6 +49,9 @@ class AgentState(TypedDict, total=False):
     citations: list
     mode: str
     confidence: str
+    model_used: str | None
+    model_route: str
+    routing_reason: str
 
 
 def build_agent(repository, embedder, llm_client, settings):
@@ -94,41 +97,57 @@ def build_agent(repository, embedder, llm_client, settings):
         # question failed eval on 2026-12-17 because the LLM refusal
         # carried a citation id.
         return {"answer": REFUSAL, "citations": [],
-                "mode": "refused_below_threshold", "confidence": "low"}
+                "mode": "refused_below_threshold", "confidence": "low",
+                "model_used": None, "model_route": "none",
+                "routing_reason": "below_threshold"}
+
+    def call_answer(question, hits, route, reminder=""):
+        try:
+            return llm_client.answer(question, hits, reminder=reminder,
+                                     model_route=route)
+        except TypeError:
+            try:
+                return llm_client.answer(question, hits, reminder=reminder)
+            except TypeError:
+                return llm_client.answer(question, hits)
 
     def answer(state: AgentState) -> AgentState:
         hits = state["hits"]
+        route, reason = route_question(state["question"], hits,
+                                       state.get("loops", 0))
+        model_used = None
         if llm_client is not None:
-            text = llm_client.answer(state["question"], hits)
+            if hasattr(llm_client, "model_for"):
+                model_used = llm_client.model_for(route)
+            text = call_answer(state["question"], hits, route)
             mode = "groq"
         else:
             text = extractive_answer(hits, state["question"])
             mode = "extractive_fallback_no_llm_key"
+        routing = {"model_used": model_used, "model_route": route,
+                   "routing_reason": reason}
         text = normalize_citations(text).strip()
         # Refusal in any form becomes the exact refusal, no citation.
         bare = re.sub(r"\[[0-9a-fA-F-]{36}\]", "", text).strip()
         if bare == REFUSAL or text.startswith(REFUSAL):
             return {"answer": REFUSAL, "citations": [],
-                    "mode": "refused", "confidence": "low"}
+                    "mode": "refused", "confidence": "low", **routing}
         text = map_fuzzy_citations(map_numbered_citations(text, hits), hits)
         cited = validate_citations(text, hits)
         if cited is None and llm_client is not None:
             # One retry with an explicit citation reminder. Temperature
             # is 0, so the same prompt would repeat the same mistake.
-            try:
-                retry = llm_client.answer(
-                    state["question"], hits,
-                    reminder="\nCite every claim with the exact chunk "
-                             "id in square brackets, for example "
-                             f"[{hits[0].chunk.id}]. Do not use [1] style.")
-            except TypeError:
-                retry = llm_client.answer(state["question"], hits)
+            retry = call_answer(
+                state["question"], hits, route,
+                reminder="\nCite every claim with the exact chunk "
+                         "id in square brackets, for example "
+                         f"[{hits[0].chunk.id}]. Do not use [1] style.")
             retry = map_fuzzy_citations(map_numbered_citations(
                 normalize_citations(retry).strip(), hits), hits)
             bare_retry = re.sub(r"\[[0-9a-fA-F-]{36}\]", "", retry).strip()
             if bare_retry == REFUSAL or retry.startswith(REFUSAL):
                 return {"answer": REFUSAL, "citations": [],
-                        "mode": "refused", "confidence": "low"}
+                        "mode": "refused", "confidence": "low", **routing}
             cited = validate_citations(retry, hits)
             if cited is not None:
                 text = retry
@@ -147,7 +166,7 @@ def build_agent(repository, embedder, llm_client, settings):
             if cited is None:
                 return {"answer": REFUSAL, "citations": [],
                         "mode": "refused_invalid_citation",
-                        "confidence": "low"}
+                        "confidence": "low", **routing}
         by_id = {h.chunk.id: h.chunk for h in hits}
         citations = [{
             "chunk_id": cid,
@@ -156,7 +175,7 @@ def build_agent(repository, embedder, llm_client, settings):
             "text": by_id[cid].text,
         } for cid in cited]
         return {"answer": text, "citations": citations, "mode": mode,
-                "confidence": confidence_label(state["best"])}
+                "confidence": confidence_label(state["best"]), **routing}
 
     def route(state: AgentState) -> str:
         if state["relevant"]:
