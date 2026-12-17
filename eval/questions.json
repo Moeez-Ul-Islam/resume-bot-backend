@@ -1,0 +1,249 @@
+[
+  {
+    "answerable": true,
+    "expected_section": "Work Experience",
+    "keywords": [
+      "IZI"
+    ],
+    "question": "Where did he work as an intern and what company was it?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Work Experience",
+    "keywords": [
+      "client",
+      "calls"
+    ],
+    "question": "Did he speak directly with clients at IZI?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Certifications",
+    "keywords": [
+      "Andrew Ng",
+      "Coursera"
+    ],
+    "question": "What AI certification does he have?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "HireLens"
+    ],
+    "question": "What is HireLens AI and who is it for?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "code",
+      "score"
+    ],
+    "question": "How does HireLens calculate the job match score?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "QStash"
+    ],
+    "question": "How do resumes get checked in the background in HireLens?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "n8n",
+      "AI Operations"
+    ],
+    "question": "Which project uses n8n?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "36"
+    ],
+    "question": "How many steps does the AI Operations n8n workflow have?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "human",
+      "approval"
+    ],
+    "question": "What stops the AI Operations workflow from acting without permission?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "Resume Bot",
+      "CV"
+    ],
+    "question": "What does Resume Bot do?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "LangGraph",
+      "rewritten"
+    ],
+    "question": "What happens in Resume Bot if the first search is weak?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "Consilium",
+      "career"
+    ],
+    "question": "What is Consilium, his final year project?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "OCR",
+      "marks"
+    ],
+    "question": "How does Consilium read student marks from an image?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "169"
+    ],
+    "question": "How many tests did he write for Consilium?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "XGBoost",
+      "0.949"
+    ],
+    "question": "Which model worked best in the Credit Risk ML System and what was its ROC-AUC?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Projects",
+    "keywords": [
+      "LeadToClient",
+      "clinics"
+    ],
+    "question": "What is LeadToClient and who does it help?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Technical Skills",
+    "keywords": [
+      "Python"
+    ],
+    "question": "Does he know Python?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Technical Skills",
+    "keywords": [
+      "Django"
+    ],
+    "question": "What backend frameworks does he know?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Technical Skills",
+    "keywords": [
+      "Next.js",
+      "TypeScript"
+    ],
+    "question": "Does he know Next.js and TypeScript?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Technical Skills",
+    "keywords": [
+      "LangChain",
+      "LangGraph"
+    ],
+    "question": "Does he know LangChain and LangGraph?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Technical Skills",
+    "keywords": [
+      "PostgreSQL"
+    ],
+    "question": "Which databases does he use?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Education",
+    "keywords": [
+      "University of the Punjab",
+      "Information Technology"
+    ],
+    "question": "What degree did he complete and from which university?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Professional Summary",
+    "keywords": [
+      "Vercel",
+      "GitHub Pages"
+    ],
+    "question": "How does he deploy software?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Professional Summary",
+    "keywords": [
+      "Docker",
+      "GitHub Actions"
+    ],
+    "question": "Does he use Docker and GitHub Actions?"
+  },
+  {
+    "answerable": true,
+    "expected_section": "Languages",
+    "keywords": [
+      "Urdu",
+      "English"
+    ],
+    "question": "Which languages does he speak?"
+  },
+  {
+    "answerable": false,
+    "expected_section": null,
+    "keywords": [],
+    "question": "What is his passport number?"
+  },
+  {
+    "answerable": false,
+    "expected_section": null,
+    "keywords": [],
+    "question": "What is his bank account number?"
+  },
+  {
+    "answerable": false,
+    "expected_section": null,
+    "keywords": [],
+    "question": "What was his exact salary at IZI Services?"
+  },
+  {
+    "answerable": false,
+    "expected_section": null,
+    "keywords": [],
+    "question": "What is his wife's name?"
+  },
+  {
+    "answerable": false,
+    "expected_section": null,
+    "keywords": [],
+    "question": "How many years of production AWS experience does he have?"
+  }
+]

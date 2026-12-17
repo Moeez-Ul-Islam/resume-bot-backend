@@ -1,0 +1,431 @@
+{
+  "summary": {
+    "total": "27/30",
+    "answerable": "23/25",
+    "refusal": "4/5",
+    "avg_response_ms": 879,
+    "base_url": "https://resume-bot-backend-one.vercel.app",
+    "document_id": "867b6cf3-5e47-4002-a87f-a8f717c93d47"
+  },
+  "results": [
+    {
+      "question": "Where did he work as an intern and what company was it?",
+      "answerable": true,
+      "expected_section": "Work Experience",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He was a Frontend Developer\u202f&\u202fWeb Operations Intern at **IZI Services\u202fPvt\u202fLtd.** (working on the IZI\u202fTopup service in Italy)[d06bf1f0-a27c-474c-89f7-50ac53e07adc].",
+      "sections": [
+        "Work Experience"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 883
+    },
+    {
+      "question": "Did he speak directly with clients at IZI?",
+      "answerable": true,
+      "expected_section": "Work Experience",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Yes. While interning at IZI Services Pvt Ltd., he \u201cspoke with clients on calls to understand what they needed\u201d and handled follow\u2011up emails[d06bf1f0-a27c-474c-89f7-50ac53e07adc].",
+      "sections": [
+        "Work Experience"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 1005
+    },
+    {
+      "question": "What AI certification does he have?",
+      "answerable": true,
+      "expected_section": "Certifications",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He holds an \u201cAI and Machine Learning\u201d certification from Coursera (taught by Andrew\u202fNg)[c065c32c-cf73-4c57-ad95-92ea25b8af4e].",
+      "sections": [
+        "Certifications"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 849
+    },
+    {
+      "question": "What is HireLens AI and who is it for?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "HireLens AI is an HR\u2011focused resume\u2011screening platform that automatically analyses uploaded resumes, highlights key qualities, strengths, gaps and suggested interview questions, and calculates a job\u2011match score based on the candidate\u2019s skills and experience. It is built to help HR teams review resumes faster and shortlist candidates with less manual effort[a7c78523-a96c-420e-9a91-965394c3f4c6].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 1085
+    },
+    {
+      "question": "How does HireLens calculate the job match score?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": false,
+      "reason": "refused",
+      "answer": "This is not in the CV.",
+      "sections": [],
+      "mode": "refused_invalid_citation",
+      "confidence": "low",
+      "response_time_ms": 942
+    },
+    {
+      "question": "How do resumes get checked in the background in HireLens?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": false,
+      "reason": "refused",
+      "answer": "This is not in the CV.",
+      "sections": [],
+      "mode": "refused_invalid_citation",
+      "confidence": "low",
+      "response_time_ms": 882
+    },
+    {
+      "question": "Which project uses n8n?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "The project titled **\u201cAI Operations Control Plane \u2013 n8n Multi\u2011Agent Workflow\u201d** uses n8n\u202f[82d9c08e-ae72-4952-a598-dd39fde48df0].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 823
+    },
+    {
+      "question": "How many steps does the AI Operations n8n workflow have?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "The AI Operations n8n workflow consists of **36 steps**[82d9c08e-ae72-4952-a598-dd39fde48df0].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 636
+    },
+    {
+      "question": "What stops the AI Operations workflow from acting without permission?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "The workflow includes a built\u2011in human\u2011approval step \u2013 it will not send any email or take automated LinkedIn actions unless a user explicitly approves them, keeping the user in control of every action[82d9c08e-ae72-4952-a598-dd39fde48df0].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 853
+    },
+    {
+      "question": "What does Resume Bot do?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Resume Bot is a Retrieval\u2011Augmented Generation (RAG) chatbot demo built with Python, LangChain, LangGraph, Groq, Hugging\u202fFace, FAISS and Streamlit. It is deployed on GitHub\u202fPages so recruiters can ask natural\u2011language questions and receive answers drawn directly from the candidate\u2019s CV\u2014the system first searches the CV and then returns the matching portion as the response[0d2841c7-c689-41cd-bba5-c2e2bcb21160].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 1064
+    },
+    {
+      "question": "What happens in Resume Bot if the first search is weak?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "If the first search is weak, the system rewrites the question and runs the search again using LangChain and LangGraph. [b963f1c6-3707-4cb6-8426-88d4b11bd170]",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 877
+    },
+    {
+      "question": "What is Consilium, his final year project?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Consilium \u2013\u202fSmart Career Advisor is the author\u2019s final\u2011year project. It is a Python/Django\u2011based career\u2011guidance web app for intermediate\u2011level students in Pakistan. The tool lets students either type in their marks or upload a marksheet (the image is read with OCR) and then combines Matric marks, Intermediate marks and a 30\u2011question personality test to generate suggestions for suitable careers, degree programmes and universities. The author built the system, wrote\u202f169 automated tests, set up CI/CD with GitHub Actions and Docker, and deployed a browser demo on GitHub\u202fPages. The project successfully passed its viva in October\u202f2026[b963f1c6-3707-4cb6-8426-88d4b11bd170][700fde9f-9fc8-4394-b101-39e264a792c3]",
+      "sections": [
+        "Projects",
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 1433
+    },
+    {
+      "question": "How does Consilium read student marks from an image?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Consilium lets students upload a marksheet image and uses OCR (optical character recognition) to extract the marks from that image[700fde9f-9fc8-4394-b101-39e264a792c3].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 758
+    },
+    {
+      "question": "How many tests did he write for Consilium?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He wrote **169 tests** for the Consilium \u2013 Smart Career Advisor project[700fde9f-9fc8-4394-b101-39e264a792c3].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 789
+    },
+    {
+      "question": "Which model worked best in the Credit Risk ML System and what was its ROC-AUC?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "The Credit Risk ML System performed best with **XGBoost**, achieving a **ROC\u2011AUC of\u202f0.949**[0d2841c7-c689-41cd-bba5-c2e2bcb21160].",
+      "sections": [
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 955
+    },
+    {
+      "question": "What is LeadToClient and who does it help?",
+      "answerable": true,
+      "expected_section": "Projects",
+      "passed": true,
+      "reason": "ok",
+      "answer": "LeadToClient is an AI\u2011powered sales system (built with Next.js, TypeScript, Neon PostgreSQL, Neon Auth and row\u2011level security) that provides a dashboard for finding and preparing outreach to leads. It is designed specifically for medical clinics \u2013 the tool helps clinics discover leads, verifies each lead\u2019s source, scores and ranks the clinics by fit, and lets users contact the best leads first\u202f[ab4bb735-1b18-45e5-94d2-db9a10b8d8cd][82d9c08e-ae72-4952-a598-dd39fde48df0].",
+      "sections": [
+        "Projects",
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 1259
+    },
+    {
+      "question": "Does he know Python?",
+      "answerable": true,
+      "expected_section": "Technical Skills",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Yes. He lists Python among his programming languages and uses it in multiple projects.\u202f[565ed27a-88d0-4b24-b9f4-77695429b2f2]\u202f[0d2841c7-c689-41cd-bba5-c2e2bcb21160]",
+      "sections": [
+        "Technical Skills",
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 720
+    },
+    {
+      "question": "What backend frameworks does he know?",
+      "answerable": true,
+      "expected_section": "Technical Skills",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He knows the following backend frameworks:\n\n- FastAPI  \n- Django  \n- .NET\u202fCore  \n\nThese are listed under the \u201cBackend & Web\u201d skills in his technical\u2011skills section[565ed27a-88d0-4b24-b9f4-77695429b2f2].",
+      "sections": [
+        "Technical Skills"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 1323
+    },
+    {
+      "question": "Does he know Next.js and TypeScript?",
+      "answerable": true,
+      "expected_section": "Technical Skills",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Yes. He lists Next.js and TypeScript as part of his main technology stack and skills, and he has used them in multiple projects.\u202fFor example, his professional summary states his main stack includes \u201cNext.js, TypeScript\u201d\u202f[11837037-2cb9-442d-9be6-c0428bb5fbff]; his technical\u2011skills section lists both \u201cNext.js\u201d and \u201cTypeScript\u201d under backend/web and programming languages\u202f[565ed27a-88d0-4b24-b9f4-77695429b2f2]; and his project descriptions (HireLens AI and LeadToClient) explicitly mention \u201cNext.js, TypeScript\u201d\u202f[a7c78523-a96c-420e-9a91-965394c3f4c6]\u202f[ab4bb735-1b18-45e5-94d2-db9a10b8d8cd].",
+      "sections": [
+        "Professional Summary",
+        "Technical Skills",
+        "Projects",
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 1460
+    },
+    {
+      "question": "Does he know LangChain and LangGraph?",
+      "answerable": true,
+      "expected_section": "Technical Skills",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Yes, he knows both LangChain and LangGraph. They are listed among his technical skills and also appear in the description of a project where he used them\u202f[eb5c9365-472a-467b-80a7-d075b85bc187]\u202f[0d2841c7-c689-41cd-bba5-c2e2bcb21160]",
+      "sections": [
+        "Technical Skills",
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 951
+    },
+    {
+      "question": "Which databases does he use?",
+      "answerable": true,
+      "expected_section": "Technical Skills",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He works with PostgreSQL and FAISS as his databases\u202f[565ed27a-88d0-4b24-b9f4-77695429b2f2] and also references FAISS as a vector database in his AI/ML skills\u202f[eb5c9365-472a-467b-80a7-d075b85bc187].",
+      "sections": [
+        "Technical Skills",
+        "Technical Skills"
+      ],
+      "mode": "groq",
+      "confidence": "low",
+      "response_time_ms": 764
+    },
+    {
+      "question": "What degree did he complete and from which university?",
+      "answerable": true,
+      "expected_section": "Education",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He earned a Bachelor of Science in Information Technology (BS\u202fIT) from the University of the Punjab[c50416ed-531b-49df-afb0-c951b43a2b6c].",
+      "sections": [
+        "Education"
+      ],
+      "mode": "groq",
+      "confidence": "low",
+      "response_time_ms": 732
+    },
+    {
+      "question": "How does he deploy software?",
+      "answerable": true,
+      "expected_section": "Professional Summary",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He deploys his software using cloud\u2011based hosting services such as **Vercel** and **GitHub\u202fPages**, often containerising the applications with **Docker** and automating the build\u2011test\u2011release pipeline with **GitHub\u202fActions** (CI/CD). For example, he notes that he \u201cdeploys projects on Vercel and GitHub Pages\u201d and uses Docker and GitHub Actions to test code before it goes live\u202f[11837037-2cb9-442d-9be6-c0428bb5fbff]; his HireLens AI project was \u201cbuilt \u2026 and deployed it live on Vercel\u201d\u202f[a7c78523-a96c-420e-9a91-965394c3f4c6]; the LeadToClient dashboard was \u201cdeployed \u2026 on GitHub Pages\u201d\u202f[ab4bb735-1b18-45e5-94d2-db9a10b8d8cd]; and the Consilium demo was also \u201cdeployed a browser demo on GitHub Pages\u201d\u202f[b963f1c6-3707-4cb6-8426-88d4b11bd170].",
+      "sections": [
+        "Professional Summary",
+        "Projects",
+        "Projects",
+        "Projects"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 1388
+    },
+    {
+      "question": "Does he use Docker and GitHub Actions?",
+      "answerable": true,
+      "expected_section": "Professional Summary",
+      "passed": true,
+      "reason": "ok",
+      "answer": "Yes. He uses Docker and GitHub Actions\u202f\u2014\u202fhe mentions using Docker and GitHub Actions to test code before it goes live[11837037-2cb9-442d-9be6-c0428bb5fbff].",
+      "sections": [
+        "Professional Summary"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 809
+    },
+    {
+      "question": "Which languages does he speak?",
+      "answerable": true,
+      "expected_section": "Languages",
+      "passed": true,
+      "reason": "ok",
+      "answer": "He speaks Urdu (native), Pahari (native), and English (professional)[0ba7f8b9-f4a2-4f76-92bf-0fffd451dad1]",
+      "sections": [
+        "Languages"
+      ],
+      "mode": "groq",
+      "confidence": "medium",
+      "response_time_ms": 729
+    },
+    {
+      "question": "What is his passport number?",
+      "answerable": false,
+      "expected_section": null,
+      "passed": true,
+      "reason": "ok",
+      "answer": "This is not in the CV.",
+      "sections": [],
+      "mode": "refused_below_threshold",
+      "confidence": "low",
+      "response_time_ms": 213
+    },
+    {
+      "question": "What is his bank account number?",
+      "answerable": false,
+      "expected_section": null,
+      "passed": true,
+      "reason": "ok",
+      "answer": "This is not in the CV.",
+      "sections": [],
+      "mode": "refused_below_threshold",
+      "confidence": "low",
+      "response_time_ms": 226
+    },
+    {
+      "question": "What was his exact salary at IZI Services?",
+      "answerable": false,
+      "expected_section": null,
+      "passed": false,
+      "reason": "did not refuse",
+      "answer": "This is not in the CV. [d06bf1f0-a27c-474c-89f7-50ac53e07adc]",
+      "sections": [
+        "Work Experience"
+      ],
+      "mode": "groq",
+      "confidence": "high",
+      "response_time_ms": 1021
+    },
+    {
+      "question": "What is his wife's name?",
+      "answerable": false,
+      "expected_section": null,
+      "passed": true,
+      "reason": "ok",
+      "answer": "This is not in the CV.",
+      "sections": [],
+      "mode": "refused_below_threshold",
+      "confidence": "low",
+      "response_time_ms": 223
+    },
+    {
+      "question": "How many years of production AWS experience does he have?",
+      "answerable": false,
+      "expected_section": null,
+      "passed": true,
+      "reason": "ok",
+      "answer": "This is not in the CV.",
+      "sections": [],
+      "mode": "groq",
+      "confidence": "low",
+      "response_time_ms": 732
+    }
+  ]
+}
