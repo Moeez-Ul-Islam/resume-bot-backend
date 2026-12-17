@@ -55,7 +55,8 @@ class GroqClient:
         self._model = model
         self._timeout = timeout
 
-    def answer(self, question: str, hits: list[ScoredChunk]) -> str:
+    def answer(self, question: str, hits: list[ScoredChunk],
+               reminder: str = "") -> str:
         import httpx
 
         context = "\n\n".join(
@@ -64,7 +65,7 @@ class GroqClient:
             for h in hits
         )
         messages = ANSWER_PROMPT.format_messages(
-            context=context, question=question)
+            context=context, question=question + reminder)
         return self._chat(
             [{"role": m.type if m.type != "human" else "user",
               "content": m.content} for m in messages])
@@ -152,3 +153,18 @@ def validate_citations(answer: str, hits: list[ScoredChunk]) -> list[str] | None
     if not cited or any(c not in allowed for c in cited):
         return None
     return list(dict.fromkeys(cited))
+
+
+def map_numbered_citations(answer: str, hits: list[ScoredChunk]) -> str:
+    """Map [1] style citations to chunk ids by hit order.
+
+    gpt-oss sometimes cites by position instead of chunk id, which
+    failed validation live on 2026-12-17 even though the answer was
+    grounded. Only positions that exist in hits are mapped.
+    """
+    def repl(match):
+        idx = int(match.group(1)) - 1
+        if 0 <= idx < len(hits):
+            return f"[{hits[idx].chunk.id}]"
+        return match.group(0)
+    return re.sub(r"\[(\d{1,2})\]", repl, answer)

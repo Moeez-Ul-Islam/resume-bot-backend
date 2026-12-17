@@ -569,3 +569,11 @@ def test_agent_strips_citation_from_llm_refusal(monkeypatch):
     assert result["answer"] == REFUSAL
     assert result["citations"] == []
     assert result["mode"] == "refused"
+
+
+def test_numbered_citations_mapped_to_chunk_ids():
+    from app.llm import map_numbered_citations
+    hit = _fake_hit(0.6)
+    out = map_numbered_citations("Counted by code [1].", [hit])
+    assert hit.chunk.id in out
+    assert map_numbered_citations("Bad [9].", [hit]) == "Bad [9]."

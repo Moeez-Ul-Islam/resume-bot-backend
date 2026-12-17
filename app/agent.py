@@ -11,8 +11,8 @@ from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 
-from .llm import (REFUSAL, extractive_answer, normalize_citations,
-                  validate_citations)
+from .llm import (REFUSAL, extractive_answer, map_numbered_citations,
+                  normalize_citations, validate_citations)
 from .search import confidence_label, hybrid_search
 
 MAX_REWRITE_LOOPS = 2
@@ -110,7 +110,28 @@ def build_agent(repository, embedder, llm_client, settings):
         if bare == REFUSAL or text.startswith(REFUSAL):
             return {"answer": REFUSAL, "citations": [],
                     "mode": "refused", "confidence": "low"}
+        text = map_numbered_citations(text, hits)
         cited = validate_citations(text, hits)
+        if cited is None and llm_client is not None:
+            # One retry with an explicit citation reminder. Temperature
+            # is 0, so the same prompt would repeat the same mistake.
+            try:
+                retry = llm_client.answer(
+                    state["question"], hits,
+                    reminder="\nCite every claim with the exact chunk "
+                             "id in square brackets, for example "
+                             f"[{hits[0].chunk.id}]. Do not use [1] style.")
+            except TypeError:
+                retry = llm_client.answer(state["question"], hits)
+            retry = map_numbered_citations(
+                normalize_citations(retry).strip(), hits)
+            bare_retry = re.sub(r"\[[0-9a-fA-F-]{36}\]", "", retry).strip()
+            if bare_retry == REFUSAL or retry.startswith(REFUSAL):
+                return {"answer": REFUSAL, "citations": [],
+                        "mode": "refused", "confidence": "low"}
+            cited = validate_citations(retry, hits)
+            if cited is not None:
+                text = retry
         if cited is None:
             return {"answer": REFUSAL, "citations": [],
                     "mode": "refused_invalid_citation", "confidence": "low"}
