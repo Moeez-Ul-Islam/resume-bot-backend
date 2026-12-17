@@ -1,0 +1,11 @@
+# Vercel Hobby deploy deps. No torch, no sentence-transformers:
+# PyTorch alone is 858 MB and Vercel Python bundle limit is 500 MB.
+# Embeddings run via fastembed ONNX (same MiniLM model, 384 dims).
+fastapi
+uvicorn
+python-multipart
+pydantic
+pypdf
+httpx
+psycopg[binary]
+fastembed==0.10.0

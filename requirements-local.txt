@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+pypdf
+httpx
+psycopg[binary]
+# Production embeddings, tested 2026-12-17 with CPU torch.
+# Install CPU torch first to avoid the huge CUDA download:
+# pip install --index-url https://download.pytorch.org/whl/cpu torch
+sentence-transformers==6.3.0
+# Deploy embedder (ONNX, no torch). Vercel uses requirements-vercel.txt.
+fastembed==0.10.0
