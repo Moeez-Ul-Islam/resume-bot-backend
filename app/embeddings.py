@@ -109,9 +109,20 @@ class FastEmbedEmbedder:
 
         cache_dir = (cache_dir or os.getenv("FASTEMBED_CACHE_PATH")
                      or "/tmp/fastembed_cache")
-        self._model = TextEmbedding(
-            model_name="sentence-transformers/all-MiniLM-L6-v2",
-            cache_dir=cache_dir)
+        # Bundled model first: Vercel functions cannot reliably
+        # download the model on cold start (verified 2026-12-17,
+        # "Could not load model from any source").
+        from pathlib import Path
+        bundled = Path(__file__).resolve().parent.parent / "models" / "minilm-onnx"
+        if (bundled / "model.onnx").exists():
+            self._model = TextEmbedding(
+                model_name="sentence-transformers/all-MiniLM-L6-v2",
+                cache_dir=cache_dir,
+                specific_model_path=str(bundled))
+        else:
+            self._model = TextEmbedding(
+                model_name="sentence-transformers/all-MiniLM-L6-v2",
+                cache_dir=cache_dir)
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         out = []
