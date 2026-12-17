@@ -3,6 +3,7 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, File, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -39,6 +40,18 @@ def create_app(settings: Settings | None = None, repository=None,
                                 settings.llm_timeout_seconds)
 
     app = FastAPI(title="Resume Bot Phase 1")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "https://moeez-ul-islam.github.io",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+            "http://localhost:5500",
+            "http://127.0.0.1:5500",
+        ],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
     app.state.settings = settings
     app.state.repository = repository
     app.state.embedder = embedder

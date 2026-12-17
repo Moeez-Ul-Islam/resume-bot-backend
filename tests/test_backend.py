@@ -421,3 +421,18 @@ def test_text_page_estimate_limit():
         raise AssertionError("overlong text should be rejected")
     except UploadError as exc:
         assert exc.code == "too_many_pages"
+
+
+def test_cors_preflight_allows_github_pages():
+    client = make_client()
+    r = client.options(
+        "/ask",
+        headers={
+            "Origin": "https://moeez-ul-islam.github.io",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert r.status_code == 200
+    assert r.headers.get("access-control-allow-origin") == \
+        "https://moeez-ul-islam.github.io"
