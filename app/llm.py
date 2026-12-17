@@ -89,6 +89,10 @@ def extractive_answer(hits: list[ScoredChunk], question: str = "") -> str:
     text = " ".join(best.text.split())
     parts = [s.strip(" •-") for s in re.split(r"(?<=[.!?])\s+|\s+•\s+", text)]
     parts = [s for s in parts if len(s) > 25]
+    # Chunk overlap can start mid-word or mid-sentence. Drop a first
+    # fragment that does not start with a capital letter or digit.
+    if parts and not (parts[0][0].isupper() or parts[0][0].isdigit()):
+        parts = parts[1:]
     if not parts:
         return f"{text[:400]} [{best.id}]"
     terms = {w for w in re.findall(r"[a-z0-9]+", question.lower())
@@ -96,7 +100,9 @@ def extractive_answer(hits: list[ScoredChunk], question: str = "") -> str:
     scored = sorted(
         range(len(parts)),
         key=lambda i: -sum(1 for w in terms if w in parts[i].lower()))
-    picked = sorted(scored[:3])
+    matched = [i for i in scored
+               if any(w in parts[i].lower() for w in terms)]
+    picked = sorted((matched or scored)[:2])
     answer = " ".join(
         parts[i] if parts[i].endswith((".", "!", "?")) else parts[i] + "."
         for i in picked)
