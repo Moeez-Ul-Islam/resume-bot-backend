@@ -9,3 +9,5 @@ pypdf
 httpx
 psycopg[binary]
 fastembed==0.10.0
+langgraph
+langchain-core

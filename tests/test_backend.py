@@ -482,3 +482,90 @@ def test_cover_letter_filename_and_greeting_rejected():
     assert is_cv(text, "Moeez_Cover_Letter_MD_ACCESS.pdf") is False
     assert is_cv("Dear Team, " + text, "document.pdf") is False
     assert is_cv(text, "Moeez_CV.pdf") is True
+
+
+# LangGraph corrective loop (Agentic RAG Step 2)
+
+def _fake_hit(relevance):
+    from app.models import Chunk, ScoredChunk
+    chunk = Chunk(id="11111111-1111-1111-1111-111111111111",
+                  document_id="d", chunk_index=0, section_title="Projects",
+                  page_number=1,
+                  text="HireLens job match score is counted by code.")
+    hit = ScoredChunk(chunk=chunk)
+    hit.relevance = relevance
+    return hit
+
+
+def test_agent_rewrites_then_answers(monkeypatch):
+    from app import agent as agent_mod
+    from app.config import Settings
+
+    calls = []
+
+    def fake_search(repo, embedder, doc_id, query):
+        calls.append(query)
+        # First query weak, rewritten query strong.
+        return [_fake_hit(0.10 if len(calls) == 1 else 0.60)]
+
+    monkeypatch.setattr(agent_mod, "hybrid_search", fake_search)
+
+    class FakeLLM:
+        def rewrite(self, question):
+            return "HireLens job match score counted code"
+
+        def answer(self, question, hits):
+            return f"Counted by code. [{hits[0].chunk.id}]"
+
+    graph = agent_mod.build_agent(None, None, FakeLLM(), Settings())
+    result = agent_mod.run_agent(
+        graph, "d", "How does HireLens calculate the job match score?")
+    assert result["loops"] == 1
+    assert result["mode"] == "groq"
+    assert result["citations"]
+    assert "Counted by code" in result["answer"]
+
+
+def test_agent_refuses_after_max_loops_without_citation(monkeypatch):
+    from app import agent as agent_mod
+    from app.config import Settings
+
+    monkeypatch.setattr(
+        agent_mod, "hybrid_search",
+        lambda repo, embedder, doc_id, query: [_fake_hit(0.05)])
+
+    class FakeLLM:
+        def rewrite(self, question):
+            return "passport number"
+
+        def answer(self, question, hits):  # must never be called
+            raise AssertionError("answer called below threshold")
+
+    graph = agent_mod.build_agent(None, None, FakeLLM(), Settings())
+    result = agent_mod.run_agent(graph, "d", "What is his passport number?")
+    assert result["loops"] == 2
+    assert result["answer"] == REFUSAL
+    assert result["citations"] == []
+
+
+def test_agent_strips_citation_from_llm_refusal(monkeypatch):
+    # Eval failure 2026-12-17: salary refusal carried a citation id.
+    from app import agent as agent_mod
+    from app.config import Settings
+
+    monkeypatch.setattr(
+        agent_mod, "hybrid_search",
+        lambda repo, embedder, doc_id, query: [_fake_hit(0.60)])
+
+    class FakeLLM:
+        def rewrite(self, question):
+            return question
+
+        def answer(self, question, hits):
+            return f"{REFUSAL} [{hits[0].chunk.id}]"
+
+    graph = agent_mod.build_agent(None, None, FakeLLM(), Settings())
+    result = agent_mod.run_agent(graph, "d", "What was his exact salary?")
+    assert result["answer"] == REFUSAL
+    assert result["citations"] == []
+    assert result["mode"] == "refused"

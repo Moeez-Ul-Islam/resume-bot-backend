@@ -24,6 +24,23 @@ SYSTEM_PROMPT = (
 
 _CITATION = re.compile(r"[\[【]([0-9a-fA-F-]{36})[\]】]")
 
+# LangChain prompt template (Agentic RAG Step 2). The system prompt and
+# citation rules stay ours; LangChain only formats the messages.
+from langchain_core.prompts import ChatPromptTemplate
+
+ANSWER_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", SYSTEM_PROMPT),
+    ("user", "Context chunks:\n{context}\n\nQuestion: {question}"),
+])
+
+REWRITE_PROMPT = ChatPromptTemplate.from_messages([
+    ("system",
+     "Rewrite the question as short CV search keywords. Keep names, "
+     "tools and project names exactly. Add closely related CV words "
+     "only. Do not answer the question. Reply with keywords only."),
+    ("user", "{question}"),
+])
+
 
 def normalize_citations(answer: str) -> str:
     """gpt-oss sometimes cites with 【id】 instead of [id]."""
@@ -46,14 +63,31 @@ class GroqClient:
             f"page {h.chunk.page_number}\n{h.chunk.text}"
             for h in hits
         )
+        messages = ANSWER_PROMPT.format_messages(
+            context=context, question=question)
+        return self._chat(
+            [{"role": m.type if m.type != "human" else "user",
+              "content": m.content} for m in messages])
+
+    def rewrite(self, question: str) -> str:
+        """Rewrite a question into CV search keywords for retrieval.
+
+        The rewrite is only a search query. It is never shown to the
+        user and adds no facts to the answer.
+        """
+        messages = REWRITE_PROMPT.format_messages(question=question)
+        text = self._chat(
+            [{"role": m.type if m.type != "human" else "user",
+              "content": m.content} for m in messages])
+        return " ".join(text.split())[:200]
+
+    def _chat(self, messages: list[dict]) -> str:
+        import httpx
+
         payload = {
             "model": self._model,
             "temperature": 0,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user",
-                 "content": f"Context chunks:\n{context}\n\nQuestion: {question}"},
-            ],
+            "messages": messages,
         }
         headers = {"Authorization": f"Bearer {self._key}"}
         last_error = None

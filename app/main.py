@@ -12,11 +12,10 @@ from .cv_check import is_cv
 from .config import Settings
 from .embeddings import make_embedder
 from .extraction import UploadError, detect_type, extract_pages
-from .llm import (REFUSAL, GroqClient, extractive_answer,
-                  normalize_citations, validate_citations)
+from .llm import GroqClient
 from .models import Document, new_id
 from .repository import make_repository
-from .search import confidence_label, hybrid_search
+from .agent import build_agent, run_agent
 
 
 class AskRequest(BaseModel):
@@ -56,6 +55,7 @@ def create_app(settings: Settings | None = None, repository=None,
     app.state.repository = repository
     app.state.embedder = embedder
     app.state.llm_client = llm_client
+    agent = build_agent(repository, embedder, llm_client, settings)
 
     hits_by_ip: dict[str, deque] = defaultdict(deque)
 
@@ -159,50 +159,23 @@ def create_app(settings: Settings | None = None, repository=None,
         doc = repository.get_document(body.document_id)
         if doc is None:
             return error_response(404, "not_found", "Document not found.")
-        hits = hybrid_search(repository, embedder, body.document_id,
-                             body.question)
-        best = hits[0].relevance if hits else 0.0
-
-        def respond(answer, citations, mode, confidence):
-            return {
-                "answer": answer,
-                "citations": citations,
-                "confidence": confidence,
-                "mode": mode,
-                "retrieved_chunk_ids": [h.chunk.id for h in hits],
-                "response_time_ms": round((time.time() - started) * 1000),
-            }
-
-        # Refusal threshold runs before any LLM call.
-        if not hits or best < settings.refusal_threshold:
-            return respond(REFUSAL, [], "refused_below_threshold", "low")
-
-        if llm_client is not None:
-            try:
-                answer = llm_client.answer(body.question, hits)
-            except Exception:
-                return error_response(502, "llm_unavailable",
-                                      "Answer service is unavailable.")
-            mode = "groq"
-        else:
-            answer = extractive_answer(hits, body.question)
-            mode = "extractive_fallback_no_llm_key"
-
-        if answer.strip() == REFUSAL:
-            return respond(REFUSAL, [], mode, "low")
-        answer = normalize_citations(answer)
-        cited = validate_citations(answer, hits)
-        if cited is None:
-            # Uncited or fake-citation answer never reaches the user.
-            return respond(REFUSAL, [], "refused_invalid_citation", "low")
-        by_id = {h.chunk.id: h.chunk for h in hits}
-        citations = [{
-            "chunk_id": cid,
-            "section_title": by_id[cid].section_title,
-            "page_number": by_id[cid].page_number,
-            "text": by_id[cid].text,
-        } for cid in cited]
-        return respond(answer, citations, mode, confidence_label(best))
+        try:
+            result = run_agent(agent, body.document_id, body.question)
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            return error_response(502, "llm_unavailable",
+                                  "Answer service is unavailable.")
+        hits = result.get("hits", [])
+        return {
+            "answer": result["answer"],
+            "citations": result["citations"],
+            "confidence": result["confidence"],
+            "mode": result["mode"],
+            "retrieval_loops": result.get("loops", 0),
+            "retrieved_chunk_ids": [h.chunk.id for h in hits],
+            "response_time_ms": round((time.time() - started) * 1000),
+        }
 
     return app
 
