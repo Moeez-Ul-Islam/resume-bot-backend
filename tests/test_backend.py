@@ -454,3 +454,20 @@ def test_extractive_answer_starts_at_sentence_boundary():
     answer = extractive_answer([hit], "Which project uses n8n?")
     assert "n8n workflow" in answer
     assert not answer.startswith("ta is")
+
+
+def test_cover_letter_rejected_as_not_cv():
+    from app.cv_check import is_cv
+
+    letter = """Moeez Ul Islam
+moeez@example.com | +92 320 6265234 | linkedin.com/in/moeez
+
+Dear Hiring Manager,
+
+I am writing to apply for the AI Engineer position. I hold a BS degree
+from University of the Punjab and worked as a developer and engineer.
+Thank you for considering my application.
+
+Sincerely,
+Moeez Ul Islam"""
+    assert is_cv(letter) is False

@@ -62,5 +62,29 @@ def cv_score(text: str) -> tuple[int, list[str]]:
     return score, signals
 
 
+COVER_LETTER_SIGNALS = (
+    r"dear\s+(hiring|recruitment|hr|team|sir|madam)",
+    r"i am writing to (apply|express)",
+    r"i am excited to apply",
+    r"thank you for considering",
+    r"\b(sincerely|best regards|kind regards|yours faithfully)\b",
+    r"^\s*cover letter\s*$",
+    r"re:\s*application for",
+)
+
+
+def cover_letter_hits(text: str) -> int:
+    lower = text.lower()
+    return sum(1 for pat in COVER_LETTER_SIGNALS
+               if re.search(pat, lower, re.M))
+
+
 def is_cv(text: str) -> bool:
-    return cv_score(text)[0] >= MIN_CV_SCORE
+    score, signals = cv_score(text)
+    heading_points = sum(1 for s in signals if s.startswith("heading:"))
+    # A cover letter carries email, phone, degree and job words, so it
+    # passes the score (seen live 2026-12-17). Letter phrasing with
+    # almost no CV section headings means it is a letter, not a CV.
+    if cover_letter_hits(text) >= 2 and heading_points <= 1:
+        return False
+    return score >= MIN_CV_SCORE
