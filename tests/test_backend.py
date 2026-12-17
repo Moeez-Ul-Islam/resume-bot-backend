@@ -588,3 +588,27 @@ def test_fuzzy_citation_repaired_but_fake_stays_invalid():
     fake = "[22222222-2222-2222-2222-222222222222]"
     out2 = map_fuzzy_citations(f"Made up {fake}.", [hit])
     assert validate_citations(out2, [hit]) is None
+
+
+def test_agent_extractive_fallback_on_invalid_citation(monkeypatch):
+    from app import agent as agent_mod
+    from app.config import Settings
+
+    monkeypatch.setattr(
+        agent_mod, "hybrid_search",
+        lambda repo, embedder, doc_id, query: [_fake_hit(0.60)])
+
+    class FakeLLM:
+        def rewrite(self, question):
+            return question
+
+        def answer(self, question, hits, reminder=""):
+            return ("The HireLens job match score is counted by code "
+                    "from skills and experience, not guessed by a model.")
+
+    graph = agent_mod.build_agent(None, None, FakeLLM(), Settings())
+    result = agent_mod.run_agent(
+        graph, "d", "How does HireLens calculate the job match score?")
+    assert result["mode"] == "extractive_fallback_invalid_citation"
+    assert result["citations"]
+    assert "counted by code" in result["answer"]

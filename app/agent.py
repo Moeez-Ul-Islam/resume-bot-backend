@@ -133,8 +133,21 @@ def build_agent(repository, embedder, llm_client, settings):
             if cited is not None:
                 text = retry
         if cited is None:
-            return {"answer": REFUSAL, "citations": [],
-                    "mode": "refused_invalid_citation", "confidence": "low"}
+            # LLM wrote a substantive answer but citation validation
+            # failed twice (HireLens eval failures 2026-12-17, while
+            # the same questions passed manually). Fall back to a
+            # grounded extract from the best chunk instead of refusing
+            # a question the CV clearly answers. Refusals never reach
+            # here; they returned above.
+            if len(text) > 40:
+                text = extractive_answer(hits, state["question"])
+                cited = validate_citations(text, hits)
+                if cited is not None:
+                    mode = "extractive_fallback_invalid_citation"
+            if cited is None:
+                return {"answer": REFUSAL, "citations": [],
+                        "mode": "refused_invalid_citation",
+                        "confidence": "low"}
         by_id = {h.chunk.id: h.chunk for h in hits}
         citations = [{
             "chunk_id": cid,
