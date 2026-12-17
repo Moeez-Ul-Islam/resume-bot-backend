@@ -115,7 +115,7 @@ def create_app(settings: Settings | None = None, repository=None,
             return error_response(400, exc.code, exc.message)
 
         full_text = "\n".join(text for _, text in pages)
-        if not is_cv(full_text):
+        if not is_cv(full_text, file.filename or ""):
             return error_response(
                 400, "not_a_cv",
                 "This does not look like a CV. Please upload a CV with "

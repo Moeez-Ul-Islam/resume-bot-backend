@@ -79,12 +79,19 @@ def cover_letter_hits(text: str) -> int:
                if re.search(pat, lower, re.M))
 
 
-def is_cv(text: str) -> bool:
+def is_cv(text: str, filename: str = "") -> bool:
     score, signals = cv_score(text)
     heading_points = sum(1 for s in signals if s.startswith("heading:"))
     # A cover letter carries email, phone, degree and job words, so it
-    # passes the score (seen live 2026-12-17). Letter phrasing with
-    # almost no CV section headings means it is a letter, not a CV.
-    if cover_letter_hits(text) >= 2 and heading_points <= 1:
+    # passes the score (seen live 2026-12-17, twice: his real cover
+    # letter PDF still passed after the first fix). Filename, a Dear
+    # greeting, or letter phrasing without real CV sections all mean
+    # it is a letter, not a CV.
+    name = filename.lower().replace("-", "_")
+    if "cover_letter" in name or "coverletter" in name:
+        return False
+    if re.search(r"(?mi)^\s*dear\s+\w", text) and heading_points <= 2:
+        return False
+    if cover_letter_hits(text) >= 2 and heading_points <= 2:
         return False
     return score >= MIN_CV_SCORE

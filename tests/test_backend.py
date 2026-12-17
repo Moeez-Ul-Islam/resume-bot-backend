@@ -471,3 +471,14 @@ Thank you for considering my application.
 Sincerely,
 Moeez Ul Islam"""
     assert is_cv(letter) is False
+
+
+def test_cover_letter_filename_and_greeting_rejected():
+    from app.cv_check import is_cv
+
+    text = ("Moeez Ul Islam moeez@example.com +92 320 6265234 "
+            "BS degree University of the Punjab developer engineer "
+            "Skills Python Django Projects HireLens")
+    assert is_cv(text, "Moeez_Cover_Letter_MD_ACCESS.pdf") is False
+    assert is_cv("Dear Team, " + text, "document.pdf") is False
+    assert is_cv(text, "Moeez_CV.pdf") is True
