@@ -78,13 +78,31 @@ class GroqClient:
         raise RuntimeError("LLM request failed") from last_error
 
 
-def extractive_answer(hits: list[ScoredChunk]) -> str:
-    """Grounded fallback with no LLM key. Returns best chunk text."""
+def extractive_answer(hits: list[ScoredChunk], question: str = "") -> str:
+    """Grounded fallback with no LLM key.
+
+    Returns the most relevant complete sentences from the best chunk,
+    never a raw chunk dump starting mid-word (bug seen live
+    2026-12-17: answer began "ta is not verified...").
+    """
     best = hits[0].chunk
     text = " ".join(best.text.split())
-    if len(text) > 600:
-        text = text[:600].rsplit(" ", 1)[0] + "..."
-    return f"{text} [{best.id}]"
+    parts = [s.strip(" •-") for s in re.split(r"(?<=[.!?])\s+|\s+•\s+", text)]
+    parts = [s for s in parts if len(s) > 25]
+    if not parts:
+        return f"{text[:400]} [{best.id}]"
+    terms = {w for w in re.findall(r"[a-z0-9]+", question.lower())
+             if len(w) > 2}
+    scored = sorted(
+        range(len(parts)),
+        key=lambda i: -sum(1 for w in terms if w in parts[i].lower()))
+    picked = sorted(scored[:3])
+    answer = " ".join(
+        parts[i] if parts[i].endswith((".", "!", "?")) else parts[i] + "."
+        for i in picked)
+    if len(answer) > 600:
+        answer = answer[:600].rsplit(". ", 1)[0] + "."
+    return f"{answer} [{best.id}]"
 
 
 def validate_citations(answer: str, hits: list[ScoredChunk]) -> list[str] | None:

@@ -436,3 +436,21 @@ def test_cors_preflight_allows_github_pages():
     assert r.status_code == 200
     assert r.headers.get("access-control-allow-origin") == \
         "https://moeez-ul-islam.github.io"
+
+
+def test_extractive_answer_starts_at_sentence_boundary():
+    # Regression live 2026-12-17: answer began mid-word from chunk overlap.
+    from app.llm import extractive_answer
+    from app.models import Chunk, ScoredChunk
+
+    chunk = Chunk(
+        id="c9", document_id="d", chunk_index=0, section_title="Projects",
+        page_number=1,
+        text=("ta is not verified, it is marked unknown instead of guessed. "
+              "AI Operations Control Plane uses an n8n workflow with human "
+              "approval. It researches leads and writes drafts. "
+              "HireLens screens candidates with code counted scores."))
+    hit = ScoredChunk(chunk=chunk, relevance=0.9)
+    answer = extractive_answer([hit], "Which project uses n8n?")
+    assert "n8n workflow" in answer
+    assert not answer.startswith("ta is")

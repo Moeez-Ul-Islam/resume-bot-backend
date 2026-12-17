@@ -185,7 +185,7 @@ def create_app(settings: Settings | None = None, repository=None,
                                       "Answer service is unavailable.")
             mode = "groq"
         else:
-            answer = extractive_answer(hits)
+            answer = extractive_answer(hits, body.question)
             mode = "extractive_fallback_no_llm_key"
 
         if answer.strip() == REFUSAL:
