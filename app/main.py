@@ -64,7 +64,7 @@ def create_app(settings: Settings | None = None, repository=None,
         import traceback
         traceback.print_exc()
         return error_response(500, "internal_error",
-                              f"Something went wrong ({type(exc).__name__}: {str(exc)[:200]}).")
+                              "Something went wrong.")
 
     def cleanup_expired():
         # Opportunistic retention sweep. Serverless has no cron in
